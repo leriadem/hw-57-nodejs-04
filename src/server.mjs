@@ -21,13 +21,13 @@ const PAGES = {
   '/contact': { title: 'Contact', content: 'Get in touch' }
 };
 
-const MAX_BODY_SIZE = 1024 * 1024; // 1MB
+const MAX_BODY_SIZE = 1024 * 1024;
 
 const server = http.createServer((req, res) => {
   try {
     const pathname = new URL(req.url, 'http://localhost').pathname;
 
-    // ---------- GET ----------
+    // GET
     if (req.method === 'GET') {
       if (PAGES[pathname]) {
         const { title, content } = PAGES[pathname];
@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // ---------- POST ----------
+    // POST
     if (req.method === 'POST') {
       if (pathname === '/submit') {
         let body = '';
@@ -72,19 +72,16 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      // POST к несуществующему маршруту
       sendHTML(res, 404, generateHTML('Error 404', 'Endpoint Not Found'));
       return;
     }
 
-    // ---------- Unsupported methods ----------
     sendHTML(res, 405, generateHTML('Error 405', 'Method Not Allowed'));
   } catch (error) {
     sendHTML(res, 500, generateHTML('Error 500', 'Server Error'));
   }
 });
 
-// Отправка HTML ответа
 function sendHTML(res, statusCode, html) {
   const buffer = Buffer.from(html);
   res.writeHead(statusCode, {
@@ -95,10 +92,8 @@ function sendHTML(res, statusCode, html) {
   res.end(buffer);
 }
 
-// Прямой запуск сервера на порту 3000
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
-// Экспорт для тестов
 export { server };
